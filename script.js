@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollAnimations();
     initCardInteractions();
     initParallaxEffect();
+    initFilterAndSearch();
 });
 
 /**
@@ -106,6 +107,62 @@ function initParallaxEffect() {
             });
             ticking = true;
         }
+    });
+}
+
+/**
+ * Filter cards by category and search query
+ */
+function initFilterAndSearch() {
+    const searchInput = document.getElementById('searchInput');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.gpt-card');
+    const emptyState = document.getElementById('emptyState');
+    const resetBtn = document.getElementById('resetBtn');
+    let activeFilter = 'all';
+    let searchQuery = '';
+
+    function applyFilters() {
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const matchesCategory = activeFilter === 'all' || card.dataset.category === activeFilter;
+            const title = card.querySelector('.card-title').textContent.toLowerCase();
+            const desc = card.querySelector('.card-description').textContent.toLowerCase();
+            const matchesSearch = !searchQuery || title.includes(searchQuery) || desc.includes(searchQuery);
+
+            if (matchesCategory && matchesSearch) {
+                card.classList.remove('card-hidden');
+                visibleCount++;
+            } else {
+                card.classList.add('card-hidden');
+            }
+        });
+
+        emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter;
+            applyFilters();
+        });
+    });
+
+    searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value.toLowerCase().trim();
+        applyFilters();
+    });
+
+    resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        activeFilter = 'all';
+        filterBtns.forEach(b => b.classList.remove('active'));
+        document.querySelector('.filter-btn[data-filter="all"]').classList.add('active');
+        applyFilters();
     });
 }
 
